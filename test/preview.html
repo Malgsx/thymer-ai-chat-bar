@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Notes - Thymer Mobile Preview</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+      background: #FFFFFF;
+      color: #111827;
+      min-height: 100vh;
+      padding-bottom: 90px;
+    }
+    .banner {
+      height: 156px;
+      background: linear-gradient(135deg, #FDE68A 0%, #FCA5A5 45%, #93C5FD 100%);
+      position: relative;
+      padding: 46px 18px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+    }
+    .pill-tag {
+      display: inline-block;
+      background: rgba(255,255,255,0.85);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      width: fit-content;
+      margin-bottom: 4px;
+    }
+    h1 { margin: 0; font-size: 30px; letter-spacing: -0.02em; }
+    .list { padding: 14px 16px; }
+    .filter {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #E5E7EB;
+      border-radius: 10px;
+      color: #9CA3AF;
+      font-size: 14px;
+      margin-bottom: 16px;
+    }
+    .note {
+      padding: 12px 2px;
+      border-bottom: 1px solid #F3F4F6;
+    }
+    .note-title { font-weight: 600; font-size: 15px; display: flex; justify-content: space-between; }
+    .note-sub { color: #6B7280; font-size: 13px; margin-top: 3px; }
+  </style>
+</head>
+<body>
+  <div class="banner">
+    <span class="pill-tag">Collection</span>
+    <h1>Notes</h1>
+  </div>
+  <div class="list">
+    <div class="filter">Filter by title or property...</div>
+    <div class="note">
+      <div class="note-title"><span>Untitled Note</span><span style="color:#9CA3AF;font-weight:400;font-size:12px">1d ago</span></div>
+    </div>
+    <div class="note">
+      <div class="note-title"><span>Go further</span><span style="color:#9CA3AF;font-weight:400;font-size:12px">1d ago</span></div>
+      <div class="note-sub">Quick access to anything ⌘K or Ctrl+K is Jump To: any page, date or person.</div>
+    </div>
+    <div class="note">
+      <div class="note-title"><span>Getting Started</span><span style="color:#9CA3AF;font-weight:400;font-size:12px">1d ago</span></div>
+      <div class="note-sub">We've added some example pages, like this one, to your Thymer workspace to explore.</div>
+    </div>
+  </div>
+
+  <script>
+    // Minimal Thymer AppPlugin runtime mock for local visual/functional verification
+    class AppPlugin {
+      constructor() {
+        this.events = { on: () => "h1", off: () => {} };
+        this.ui = {
+          addCommandPaletteCommand: () => ({ remove() {} }),
+          getActivePanel: () => ({ navigateToJournal: () => {} }),
+        };
+        this.data = {
+          getActiveUsers: () => [{ id: "u1", name: "Demo User" }],
+          getAllCollections: async () => [
+            { getName: () => "Journal", isJournalPlugin: () => true },
+            { getName: () => "Notes", isJournalPlugin: () => false },
+            { getName: () => "Examples", isJournalPlugin: () => false },
+          ],
+        };
+      }
+    }
+    class CollectionPlugin extends AppPlugin {}
+    window.DateTime = { dateOnly: (y, m, d) => ({ y, m, d }) };
+  </script>
+  <script src="../plugin/plugin.js"></script>
+  <script>
+    window.__thymerPlugin = new Plugin();
+    window.__thymerPlugin.onLoad();
+  </script>
+</body>
+</html>

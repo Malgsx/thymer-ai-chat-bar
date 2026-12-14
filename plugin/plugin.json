@@ -1,0 +1,21 @@
+{
+  "ver": 1,
+  "name": "AI Chat Bar",
+  "icon": "sparkles",
+  "item_name": "Chat",
+  "description": "Floating mobile & desktop AI chat bar with Claude Code, OpenCode, Antigravity (via Mac Bridge + Thymer MCP), and Direct API support",
+  "show_sidebar_items": false,
+  "show_cmdpal_items": true,
+  "views": [],
+  "fields": [],
+  "page_field_ids": [],
+  "sidebar_record_sort_field_id": "",
+  "sidebar_record_sort_dir": "asc",
+  "managed": {
+    "fields": true,
+    "views": true,
+    "sidebar": true
+  },
+  "custom": {},
+  "home": false
+}

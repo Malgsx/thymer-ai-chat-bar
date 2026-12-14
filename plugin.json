@@ -1,0 +1,24 @@
+{
+  "ver": 1,
+  "name": "AI Chat Bar",
+  "icon": "sparkles",
+  "item_name": "Chat",
+  "description": "Floating mobile & desktop AI chat bar with auto-discovered MCP agents (Claude Code, OpenCode, Antigravity, Codex, Gemini) and Direct API support",
+  "show_sidebar_items": false,
+  "show_cmdpal_items": false,
+  "views": [],
+  "fields": [],
+  "page_field_ids": [],
+  "sidebar_record_sort_field_id": "",
+  "sidebar_record_sort_dir": "asc",
+  "managed": {
+    "fields": true,
+    "views": true,
+    "sidebar": true
+  },
+  "custom": {
+    "bridgeUrl": "http://127.0.0.1:13199",
+    "bridgeToken": ""
+  },
+  "home": false
+}

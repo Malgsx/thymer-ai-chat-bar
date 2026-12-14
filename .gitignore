@@ -1,0 +1,5 @@
+bridge/.env
+bridge/*.log
+bridge/*.plist
+.DS_Store
+node_modules/

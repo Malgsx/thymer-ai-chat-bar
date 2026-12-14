@@ -1,0 +1,9 @@
+{
+  "id": "thymer-ai-chat-bar",
+  "name": "AI Chat Bar",
+  "description": "Floating mobile & desktop AI chat bar and draggable HUD window that auto-discovers your connected MCP CLI agents (Claude Code, OpenCode, Antigravity, Codex, Gemini) plus Direct API support.",
+  "version": "1.0.0",
+  "type": "global_plugin",
+  "config": "plugin.json",
+  "code": "plugin.js"
+}
