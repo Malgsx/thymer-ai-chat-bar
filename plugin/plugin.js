@@ -668,6 +668,7 @@ class Plugin extends CollectionPlugin {
         display: none;
         position: fixed;
         container-type: inline-size;
+        contain: layout style;
         width: min(370px, calc(100vw - 24px));
         height: min(410px, 68dvh);
         min-width: 240px;
@@ -711,6 +712,7 @@ class Plugin extends CollectionPlugin {
       }
       .tai-window.resizing {
         user-select: none;
+        will-change: width, height, left;
         transition: none !important;
       }
       /* Custom smooth edge & corner resize handles */
@@ -798,6 +800,7 @@ class Plugin extends CollectionPlugin {
       }
       .tai-window.dragging {
         user-select: none;
+        will-change: left, top;
         transition: none !important;
         box-shadow: 0 32px 84px rgba(15, 23, 42, 0.24), 0 0 0 1px rgba(15, 23, 42, 0.12);
       }
@@ -1533,19 +1536,7 @@ class Plugin extends CollectionPlugin {
       this._els.win.style.height = `${this._state.windowSize.h}px`;
     }
     this._syncCompactButton();
-
-    // Persist user's corner-dragged resize dimensions
-    if (typeof ResizeObserver !== "undefined") {
-      this._resizeObserver = new ResizeObserver(() => {
-        if (!this._drawerOpen || this._state.compact || window.innerWidth < 768 || !this._els) return;
-        const rect = this._els.win.getBoundingClientRect();
-        if (rect.width >= 240 && rect.height >= 165) {
-          this._state.windowSize = { w: Math.round(rect.width), h: Math.round(rect.height) };
-          this._saveState();
-        }
-      });
-      this._resizeObserver.observe(this._els.win);
-    }
+    // Window size is persisted once on pointerup in _bindWindowResize (no per-frame ResizeObserver overhead)
     this._els.newChatBtn.addEventListener("click", () => {
       this._messages = [];
       this._queue = [];
@@ -1569,9 +1560,9 @@ class Plugin extends CollectionPlugin {
   }
 
   _unmountUI() {
-    if (this._resizeObserver) {
-      try { this._resizeObserver.disconnect(); } catch {}
-      this._resizeObserver = null;
+    if (this._streamRaf) {
+      cancelAnimationFrame(this._streamRaf);
+      this._streamRaf = null;
     }
     if (this._onDocClick) {
       document.removeEventListener("click", this._onDocClick);
@@ -1849,11 +1840,8 @@ class Plugin extends CollectionPlugin {
         'aside, nav, [class*="sidebar"], [class*="Sidebar"], [class*="drawer"], [class*="Drawer"]'
       );
       for (const el of candidates) {
-        if (!el || el.closest("#tai-root")) continue;
-        const style = window.getComputedStyle(el);
-        if (style.display === "none" || style.visibility === "hidden" || Number(style.opacity) < 0.05) continue;
+        if (!el || el.offsetWidth === 0 || el.offsetHeight === 0 || el.closest("#tai-root")) continue;
         const rect = el.getBoundingClientRect();
-        // Open mobile slide-out drawer sits flush on the left, spans most of screen height, and ~50-92% of width
         if (
           rect.width >= 180 &&
           rect.width <= vw * 0.94 &&
@@ -1861,7 +1849,10 @@ class Plugin extends CollectionPlugin {
           rect.left >= -24 &&
           rect.right >= 160
         ) {
-          return true;
+          const style = window.getComputedStyle(el);
+          if (style.display !== "none" && style.visibility !== "hidden" && Number(style.opacity) >= 0.05) {
+            return true;
+          }
         }
       }
     } catch {}
@@ -1869,7 +1860,7 @@ class Plugin extends CollectionPlugin {
   }
 
   _syncMobileSidebarVisibility() {
-    if (!this._els) return;
+    if (!this._els || !this._isTouchMobile()) return;
     const open = !this._drawerOpen && this._isMobileSidebarOpen();
     this._els.root.classList.toggle("tai-mobile-sidebar-open", open);
     if (open && this._menuOpen) this._closeMenu();
@@ -1877,12 +1868,14 @@ class Plugin extends CollectionPlugin {
 
   _bindMobileSidebarWatch() {
     this._unbindMobileSidebarWatch();
+    // Never attach a document-wide MutationObserver on desktop
+    if (!this._isTouchMobile()) return;
     const scheduleSync = () => {
-      if (this._sbRaf) return;
-      this._sbRaf = requestAnimationFrame(() => {
-        this._sbRaf = null;
+      if (this._sbTimer) return;
+      this._sbTimer = setTimeout(() => {
+        this._sbTimer = null;
         this._syncMobileSidebarVisibility();
-      });
+      }, 140);
     };
     this._sbObserver = new MutationObserver(scheduleSync);
     try {
@@ -1908,9 +1901,9 @@ class Plugin extends CollectionPlugin {
       document.removeEventListener("click", this._sbTouchListener, true);
       this._sbTouchListener = null;
     }
-    if (this._sbRaf) {
-      cancelAnimationFrame(this._sbRaf);
-      this._sbRaf = null;
+    if (this._sbTimer) {
+      clearTimeout(this._sbTimer);
+      this._sbTimer = null;
     }
   }
 
@@ -2186,7 +2179,7 @@ class Plugin extends CollectionPlugin {
               ${this._logoSvg(prov.id, 13)}
               <span>${prov.name}</span>
             </div>
-            <div class="tai-bubble">${m.content ? this._renderMarkdown(m.content) : '<span style="opacity:0.6">Thinking...</span>'}</div>
+            <div class="tai-bubble"${m.streaming ? ' data-streaming-bubble="1"' : ""}>${m.content ? this._renderMarkdown(m.content) : '<span style="opacity:0.6">Thinking...</span>'}</div>
             ${
               m.content && !m.streaming
                 ? `<div class="tai-msg-tools">
@@ -2364,16 +2357,39 @@ class Plugin extends CollectionPlugin {
     if (!this._els) return;
     const hasText = (this._els.winInput.value || this._els.input.value).trim().length > 0;
     const showStop = this._streaming && !hasText;
-    const icon = showStop
-      ? `<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="5" width="14" height="14" rx="2.5"/></svg>`
-      : `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>`;
+    const mode = showStop ? "stop" : "send";
     const title = showStop ? "Stop current response" : this._streaming && hasText ? "Queue message" : "Send";
     for (const btn of [this._els.sendBtn, this._els.winSendBtn]) {
       btn.classList.toggle("ready", hasText);
       btn.classList.toggle("streaming", showStop);
       btn.title = title;
-      btn.innerHTML = icon;
+      if (btn.dataset.iconMode !== mode) {
+        btn.dataset.iconMode = mode;
+        btn.innerHTML = showStop
+          ? `<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="5" width="14" height="14" rx="2.5"/></svg>`
+          : `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>`;
+      }
     }
+  }
+
+  _scheduleStreamRender(assistantMsg) {
+    if (!this._els || !this._drawerOpen || this._settingsOpen) return;
+    this._pendingStreamMsg = assistantMsg;
+    if (this._streamRaf) return;
+    this._streamRaf = requestAnimationFrame(() => {
+      this._streamRaf = null;
+      const msg = this._pendingStreamMsg;
+      if (!msg || !this._els || !this._drawerOpen || this._settingsOpen) return;
+      const bubble = this._els.messages.querySelector('[data-streaming-bubble="1"]');
+      if (bubble) {
+        bubble.innerHTML = msg.content
+          ? this._renderMarkdown(msg.content)
+          : '<span style="opacity:0.6">Thinking...</span>';
+        this._els.messages.scrollTop = this._els.messages.scrollHeight;
+      } else {
+        this._renderWindowBody();
+      }
+    });
   }
 
   _renderQueue() {
@@ -2593,10 +2609,10 @@ class Plugin extends CollectionPlugin {
           const payload = JSON.parse(dataStr);
           if (eventName === "delta" && payload.text) {
             assistantMsg.content += payload.text;
-            this._renderWindowBody();
+            this._scheduleStreamRender(assistantMsg);
           } else if (eventName === "done" && payload.text && !assistantMsg.content) {
             assistantMsg.content = payload.text;
-            this._renderWindowBody();
+            this._scheduleStreamRender(assistantMsg);
           } else if (eventName === "error") {
             throw new Error(payload.error || "Bridge stream error");
           }

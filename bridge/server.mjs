@@ -65,31 +65,60 @@ const SEARCH_PATHS = [
   ...(process.env.PATH ? process.env.PATH.split(path.delimiter) : []),
 ];
 
+const BIN_CACHE = new Map(); // name -> { bin, checkedAt }
+const BIN_CACHE_TTL_MS = 60_000;
+const FILE_JSON_CACHE = new Map(); // path -> { mtimeMs, data }
+const FILE_TEXT_CACHE = new Map(); // path -> { mtimeMs, text }
+
 function resolveBinary(name, envOverride) {
   if (envOverride && fs.existsSync(envOverride)) return envOverride;
+  const cached = BIN_CACHE.get(name);
+  const now = Date.now();
+  if (cached && now - cached.checkedAt < BIN_CACHE_TTL_MS) {
+    return cached.bin;
+  }
+  let resolved = null;
   for (const dir of SEARCH_PATHS) {
     if (!dir) continue;
     const candidate = path.join(dir, name);
     try {
       fs.accessSync(candidate, fs.constants.X_OK);
-      return candidate;
+      resolved = candidate;
+      break;
     } catch {}
   }
+  if (!resolved) {
+    try {
+      const found = execFileSync("which", [name], {
+        encoding: "utf8",
+        stdio: ["ignore", "pipe", "ignore"],
+        timeout: 1500,
+      }).trim();
+      if (found && fs.existsSync(found)) resolved = found;
+    } catch {}
+  }
+  BIN_CACHE.set(name, { bin: resolved, checkedAt: now });
+  return resolved;
+}
+
+function readTextCached(filePath) {
   try {
-    const found = execFileSync("which", [name], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
-    if (found && fs.existsSync(found)) return found;
-  } catch {}
-  return null;
+    const stat = fs.statSync(filePath);
+    const cached = FILE_TEXT_CACHE.get(filePath);
+    if (cached && cached.mtimeMs === stat.mtimeMs) return cached.text;
+    const text = fs.readFileSync(filePath, "utf8");
+    FILE_TEXT_CACHE.set(filePath, { mtimeMs: stat.mtimeMs, text });
+    return text;
+  } catch {
+    FILE_TEXT_CACHE.delete(filePath);
+    return null;
+  }
 }
 
 function fileContainsThymer(filePath) {
-  try {
-    if (!fs.existsSync(filePath)) return false;
-    const content = fs.readFileSync(filePath, "utf8");
-    return /["']?thymer["']?\s*[:=]|127\.0\.0\.1:13100|thymercli/i.test(content);
-  } catch {
-    return false;
-  }
+  const content = readTextCached(filePath);
+  if (!content) return false;
+  return /["']?thymer["']?\s*[:=]|127\.0\.0\.1:13100|thymercli/i.test(content);
 }
 
 const PROVIDER_SPECS = [
@@ -186,9 +215,14 @@ const PROVIDER_SPECS = [
 
 function readJsonSafe(filePath) {
   try {
-    if (!fs.existsSync(filePath)) return null;
-    return JSON.parse(fs.readFileSync(filePath, "utf8"));
+    const stat = fs.statSync(filePath);
+    const cached = FILE_JSON_CACHE.get(filePath);
+    if (cached && cached.mtimeMs === stat.mtimeMs) return cached.data;
+    const data = JSON.parse(fs.readFileSync(filePath, "utf8"));
+    FILE_JSON_CACHE.set(filePath, { mtimeMs: stat.mtimeMs, data });
+    return data;
   } catch {
+    FILE_JSON_CACHE.delete(filePath);
     return null;
   }
 }
@@ -220,9 +254,8 @@ function detectConfiguredModel(providerId) {
       return "Default (OpenCode)";
     }
     if (providerId === "codex") {
-      const tomlPath = path.join(HOME, ".codex", "config.toml");
-      if (fs.existsSync(tomlPath)) {
-        const raw = fs.readFileSync(tomlPath, "utf8");
+      const raw = readTextCached(path.join(HOME, ".codex", "config.toml"));
+      if (raw) {
         const modelM = raw.match(/^\s*model\s*=\s*["']([^"']+)["']/m);
         const effortM = raw.match(/^\s*model_reasoning_effort\s*=\s*["']([^"']+)["']/m);
         if (modelM) {
