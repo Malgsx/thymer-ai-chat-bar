@@ -296,39 +296,74 @@ class Plugin extends CollectionPlugin {
     style.id = "tai-styles";
     style.textContent = `
       :root {
-        --tai-glass-bg: rgba(252, 252, 253, 0.88);
-        --tai-win-bg: rgba(255, 255, 255, 0.92);
-        --tai-glass-border: rgba(15, 23, 42, 0.09);
-        --tai-glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.85);
-        --tai-glass-shadow: 0 10px 30px rgba(15, 23, 42, 0.10), 0 1px 3px rgba(15, 23, 42, 0.06);
-        --tai-win-shadow: 0 24px 64px rgba(15, 23, 42, 0.18), 0 4px 16px rgba(15, 23, 42, 0.08), 0 0 0 1px rgba(15, 23, 42, 0.07);
+        --tai-glass-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.80) 0%, rgba(246, 248, 252, 0.66) 100%);
+        --tai-win-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.86) 0%, rgba(248, 250, 253, 0.78) 100%);
+        --tai-glass-border: rgba(255, 255, 255, 0.62);
+        --tai-glass-outer-ring: rgba(15, 23, 42, 0.09);
+        --tai-glass-highlight: inset 0 1px 0.5px rgba(255, 255, 255, 0.95), inset 0 -1px 1px rgba(15, 23, 42, 0.04);
+        --tai-glass-shadow: 0 10px 30px rgba(15, 23, 42, 0.11), 0 2px 6px rgba(15, 23, 42, 0.05), 0 0 0 1px var(--tai-glass-outer-ring);
+        --tai-win-shadow: 0 24px 64px rgba(15, 23, 42, 0.18), 0 4px 16px rgba(15, 23, 42, 0.07), 0 0 0 1px var(--tai-glass-outer-ring);
+        --tai-sheen: linear-gradient(110deg, transparent 20%, rgba(255, 255, 255, 0.65) 48%, rgba(255, 255, 255, 0.12) 60%, transparent 80%);
+        --tai-focus-ring: 0 0 0 2px rgba(99, 102, 241, 0.22);
+        --tai-spring: cubic-bezier(0.22, 1, 0.36, 1);
+        --tai-spring-bounce: cubic-bezier(0.34, 1.38, 0.64, 1);
         --tai-text: #111827;
         --tai-muted: #6B7280;
         --tai-surface: #FFFFFF;
-        --tai-surface-2: #F3F4F6;
+        --tai-surface-2: rgba(15, 23, 42, 0.05);
         --tai-user-bubble: #111827;
         --tai-user-text: #FFFFFF;
-        --tai-ai-bubble: rgba(243, 244, 246, 0.9);
+        --tai-ai-bubble: rgba(243, 244, 246, 0.86);
         --tai-divider: rgba(15, 23, 42, 0.07);
-        --tai-grip: rgba(15, 23, 42, 0.16);
+        --tai-grip: rgba(15, 23, 42, 0.18);
       }
       @media (prefers-color-scheme: dark) {
         :root {
-          --tai-glass-bg: rgba(28, 28, 32, 0.88);
-          --tai-win-bg: rgba(24, 24, 28, 0.92);
-          --tai-glass-border: rgba(255, 255, 255, 0.11);
-          --tai-glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.08);
-          --tai-glass-shadow: 0 12px 34px rgba(0, 0, 0, 0.45), 0 1px 3px rgba(0, 0, 0, 0.3);
-          --tai-win-shadow: 0 28px 70px rgba(0, 0, 0, 0.6), 0 4px 16px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.1);
+          --tai-glass-bg: linear-gradient(180deg, rgba(42, 42, 48, 0.78) 0%, rgba(24, 24, 29, 0.68) 100%);
+          --tai-win-bg: linear-gradient(180deg, rgba(34, 34, 40, 0.86) 0%, rgba(20, 20, 24, 0.80) 100%);
+          --tai-glass-border: rgba(255, 255, 255, 0.16);
+          --tai-glass-outer-ring: rgba(0, 0, 0, 0.45);
+          --tai-glass-highlight: inset 0 1px 0.5px rgba(255, 255, 255, 0.18), inset 0 -1px 1px rgba(0, 0, 0, 0.25);
+          --tai-glass-shadow: 0 14px 36px rgba(0, 0, 0, 0.48), 0 2px 6px rgba(0, 0, 0, 0.3), 0 0 0 1px var(--tai-glass-outer-ring);
+          --tai-win-shadow: 0 28px 72px rgba(0, 0, 0, 0.62), 0 4px 16px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.1);
+          --tai-sheen: linear-gradient(110deg, transparent 20%, rgba(255, 255, 255, 0.16) 48%, rgba(255, 255, 255, 0.04) 60%, transparent 80%);
+          --tai-focus-ring: 0 0 0 2px rgba(129, 140, 248, 0.32);
           --tai-text: #F9FAFB;
           --tai-muted: #9CA3AF;
           --tai-surface: #18181B;
-          --tai-surface-2: rgba(255, 255, 255, 0.07);
+          --tai-surface-2: rgba(255, 255, 255, 0.08);
           --tai-user-bubble: #F9FAFB;
           --tai-user-text: #111827;
-          --tai-ai-bubble: rgba(255, 255, 255, 0.07);
+          --tai-ai-bubble: rgba(255, 255, 255, 0.08);
           --tai-divider: rgba(255, 255, 255, 0.09);
-          --tai-grip: rgba(255, 255, 255, 0.22);
+          --tai-grip: rgba(255, 255, 255, 0.24);
+        }
+      }
+      @keyframes tai-glass-pop {
+        from { opacity: 0; transform: translateY(10px) scale(0.96); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+      }
+      @keyframes tai-menu-in {
+        from { opacity: 0; transform: translateY(8px) scale(0.96); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+      }
+      @keyframes tai-pill-in {
+        from { opacity: 0; transform: translateY(6px) scale(0.94); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+      }
+      @keyframes tai-msg-in {
+        from { opacity: 0; transform: translateY(6px) scale(0.985); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+      }
+      @keyframes tai-liquid-sheen {
+        0% { transform: translateX(-130%); }
+        100% { transform: translateX(130%); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .tai-root *, .tai-root *::before, .tai-root *::after {
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.01ms !important;
         }
       }
       .tai-root, .tai-root * {
@@ -389,8 +424,8 @@ class Plugin extends CollectionPlugin {
         border-radius: 999px;
         border: 1px solid var(--tai-glass-border);
         background: var(--tai-glass-bg);
-        backdrop-filter: blur(22px) saturate(180%);
-        -webkit-backdrop-filter: blur(22px) saturate(180%);
+        backdrop-filter: blur(26px) saturate(195%);
+        -webkit-backdrop-filter: blur(26px) saturate(195%);
         box-shadow: var(--tai-glass-shadow), var(--tai-glass-highlight);
         color: var(--tai-text);
         display: flex;
@@ -399,7 +434,7 @@ class Plugin extends CollectionPlugin {
         cursor: pointer;
         flex-shrink: 0;
         padding: 0;
-        transition: transform 0.12s ease, background 0.12s ease;
+        transition: transform 0.2s var(--tai-spring-bounce), box-shadow 0.2s var(--tai-spring);
       }
       @media (min-width: 768px) {
         .tai-circle-btn {
@@ -408,13 +443,15 @@ class Plugin extends CollectionPlugin {
         }
       }
       .tai-circle-btn:hover {
-        background: var(--tai-surface);
+        transform: translateY(-1px) scale(1.04);
       }
       .tai-circle-btn:active {
-        transform: scale(0.93);
+        transform: scale(0.92);
       }
       .tai-pill {
         pointer-events: auto;
+        position: relative;
+        overflow: hidden;
         flex: 1;
         min-width: 0;
         max-width: 500px;
@@ -422,13 +459,30 @@ class Plugin extends CollectionPlugin {
         border-radius: 999px;
         border: 1px solid var(--tai-glass-border);
         background: var(--tai-glass-bg);
-        backdrop-filter: blur(22px) saturate(180%);
-        -webkit-backdrop-filter: blur(22px) saturate(180%);
+        backdrop-filter: blur(26px) saturate(195%);
+        -webkit-backdrop-filter: blur(26px) saturate(195%);
         box-shadow: var(--tai-glass-shadow), var(--tai-glass-highlight);
         display: flex;
         align-items: center;
         gap: 4px;
         padding: 3px 5px 3px 6px;
+        transition: box-shadow 0.22s var(--tai-spring), transform 0.22s var(--tai-spring);
+      }
+      .tai-pill:focus-within {
+        box-shadow: var(--tai-glass-shadow), var(--tai-glass-highlight), var(--tai-focus-ring);
+      }
+      .tai-pill::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: var(--tai-sheen);
+        transform: translateX(-130%);
+        pointer-events: none;
+        opacity: 0;
+      }
+      .tai-pill.is-working::before {
+        opacity: 1;
+        animation: tai-liquid-sheen 2.1s ease-in-out infinite;
       }
       @media (min-width: 768px) {
         .tai-pill {
@@ -564,25 +618,40 @@ class Plugin extends CollectionPlugin {
       }
       .tai-bar-status {
         pointer-events: auto;
+        position: relative;
+        overflow: hidden;
         display: none;
         align-items: center;
         gap: 6px;
-        height: 22px;
-        padding: 0 9px;
+        height: 23px;
+        padding: 0 10px;
         border-radius: 999px;
         border: 1px solid var(--tai-glass-border);
         background: var(--tai-glass-bg);
-        backdrop-filter: blur(18px) saturate(160%);
-        -webkit-backdrop-filter: blur(18px) saturate(160%);
-        box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+        backdrop-filter: blur(22px) saturate(190%);
+        -webkit-backdrop-filter: blur(22px) saturate(190%);
+        box-shadow: 0 4px 14px rgba(15, 23, 42, 0.09), var(--tai-glass-highlight);
         font-size: 11px;
         font-weight: 500;
         color: var(--tai-muted);
         cursor: pointer;
         user-select: none;
+        transition: transform 0.18s var(--tai-spring-bounce);
+      }
+      .tai-bar-status:hover {
+        transform: translateY(-1px) scale(1.03);
       }
       .tai-bar-status.active {
         display: inline-flex;
+        animation: tai-pill-in 0.2s var(--tai-spring) both;
+      }
+      .tai-bar-status.active::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: var(--tai-sheen);
+        pointer-events: none;
+        animation: tai-liquid-sheen 2s ease-in-out infinite;
       }
       .tai-input::placeholder {
         color: var(--tai-muted);
@@ -797,6 +866,7 @@ class Plugin extends CollectionPlugin {
       }
       .tai-window.open {
         display: flex;
+        animation: tai-glass-pop 0.22s var(--tai-spring) both;
       }
       .tai-window.dragging {
         user-select: none;
@@ -901,6 +971,7 @@ class Plugin extends CollectionPlugin {
         flex-direction: column;
         max-width: 88%;
         gap: 4px;
+        animation: tai-msg-in 0.18s var(--tai-spring) both;
       }
       .tai-msg.user {
         align-self: flex-end;
@@ -1034,21 +1105,25 @@ class Plugin extends CollectionPlugin {
         box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
       }
 
-      /* Provider popover */
+      /* Provider popover (Liquid Glass) */
       .tai-menu {
         pointer-events: auto;
         position: fixed;
         width: min(310px, calc(100vw - 28px));
-        background: var(--tai-surface);
+        background: var(--tai-win-bg);
+        backdrop-filter: blur(28px) saturate(195%);
+        -webkit-backdrop-filter: blur(28px) saturate(195%);
         border: 1px solid var(--tai-glass-border);
-        border-radius: 18px;
-        box-shadow: 0 18px 48px rgba(0, 0, 0, 0.22);
+        border-radius: 20px;
+        box-shadow: var(--tai-win-shadow), var(--tai-glass-highlight);
         padding: 8px;
         z-index: 99999;
         display: none;
+        transform-origin: bottom left;
       }
       .tai-menu.open {
         display: block;
+        animation: tai-menu-in 0.18s var(--tai-spring) both;
       }
       .tai-menu-header {
         display: flex;
@@ -2095,6 +2170,8 @@ class Plugin extends CollectionPlugin {
 
   _renderBarStatus() {
     if (!this._els || !this._els.barStatus) return;
+    const pill = this._els.barWrap && this._els.barWrap.querySelector(".tai-pill");
+    if (pill) pill.classList.toggle("is-working", Boolean(this._streaming));
     if (this._streaming || this._queue.length > 0) {
       const qText = this._queue.length > 0 ? ` · ${this._queue.length} queued` : "";
       this._els.barStatus.classList.add("active");
